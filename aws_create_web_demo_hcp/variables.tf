@@ -23,7 +23,8 @@ variable "aws_region" {
 }
 
 variable "web_tags_base" {
-  type = map(string)
+  type        = map(string)
+  description = "Common resource tags applied to web demo AWS resources"
   default = {
     owner      = "zleblanc"
     demo       = "web"

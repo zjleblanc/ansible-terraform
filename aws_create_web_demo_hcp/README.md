@@ -130,10 +130,10 @@ The workspace Terraform version must be **>= 1.14.0**. Ansible [tf_ops.yml](./an
 
 ## Outputs
 
-- `instance_ids` – EC2 instance IDs  
-- `public_ips` – Public IPs of the web servers  
-- `private_ips` – Private IPs  
-- `instance_names` – Name tags of the instances  
+- `instance_ids` – EC2 instance IDs
+- `public_ips` – Public IPs of the web servers
+- `private_ips` – Private IPs
+- `instance_names` – Name tags of the instances
 
 Use `public_ips` (or an inventory built from Terraform output) to run the Ansible playbook or to register hosts in AAP.
 
@@ -155,7 +155,7 @@ Required variables for `tf_ops.yml`:
 
 Optional: `aws_region` (default `us-east-1`), `aws_ec2_instance_type` (default `t3.small`). Workspace can also be set via env `TF_WORKSPACE`.
 
-To destroy: run the playbook with tag `remove`:  
+To destroy: run the playbook with tag `remove`:
 `ansible-playbook tf_ops.yml --tags remove -e "..."`
 
 ## Running Ansible after Terraform

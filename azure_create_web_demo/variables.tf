@@ -3,10 +3,10 @@ variable "az_resource_group" { default = "tf-web-demo-rg" }
 variable "az_region" { default = "southcentralus" }
 variable "web_tags_base" {
   default = {
-    owner = "zleblanc"
-    demo = "web"
+    owner      = "zleblanc"
+    demo       = "web"
     deployment = "terraform"
-    config = "ansible"
+    config     = "ansible"
   }
 }
 # Web demo vars

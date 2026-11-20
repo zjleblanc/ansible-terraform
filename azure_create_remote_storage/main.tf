@@ -1,13 +1,13 @@
 resource "azurerm_storage_account" "tfstate" {
-  name                     = var.az_storage_account
-  resource_group_name      = var.az_resource_group
-  location                 = var.az_resource_group_loc
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
+  name                            = var.az_storage_account
+  resource_group_name             = var.az_resource_group
+  location                        = var.az_resource_group_loc
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
   allow_nested_items_to_be_public = false
 
   tags = {
-    repo = "ansible-terraform"
+    repo  = "ansible-terraform"
     owner = "zleblanc"
   }
 }

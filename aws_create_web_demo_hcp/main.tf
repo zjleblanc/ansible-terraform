@@ -117,7 +117,7 @@ resource "aws_instance" "web_demo" {
   subnet_id     = aws_subnet.web_demo.id
   key_name      = aws_key_pair.web_demo.key_name
 
-  vpc_security_group_ids = [aws_security_group.web_demo.id]
+  vpc_security_group_ids      = [aws_security_group.web_demo.id]
   associate_public_ip_address = true
 
   tags = merge(var.web_tags_base, {

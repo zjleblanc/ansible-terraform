@@ -25,9 +25,9 @@ resource "azurerm_subnet" "web_demo" {
 
 resource "azurerm_network_security_group" "web_demo" {
   name                = var.web_nsg_name
-  resource_group_name  = azurerm_resource_group.web_demo.name
-  location             = azurerm_resource_group.web_demo.location
-  tags                 = var.web_tags_base
+  resource_group_name = azurerm_resource_group.web_demo.name
+  location            = azurerm_resource_group.web_demo.location
+  tags                = var.web_tags_base
 
   security_rule {
     name                       = "ssh"
@@ -75,12 +75,12 @@ resource "azurerm_subnet_network_security_group_association" "web_demo" {
 }
 
 resource "azurerm_public_ip" "web_demo" {
-  count                = 2
-  name                 = "web-demo-pip-${count.index}"
-  location             = azurerm_resource_group.web_demo.location
-  resource_group_name  = azurerm_resource_group.web_demo.name
-  allocation_method    = "Static"
-  tags                 = var.web_tags_base
+  count               = 2
+  name                = "web-demo-pip-${count.index}"
+  location            = azurerm_resource_group.web_demo.location
+  resource_group_name = azurerm_resource_group.web_demo.name
+  allocation_method   = "Static"
+  tags                = var.web_tags_base
 }
 
 resource "azurerm_network_interface" "web_demo" {
@@ -174,7 +174,7 @@ resource "aap_inventory" "inventory" {
 resource "aap_group" "inventory_group" {
   inventory_id = aap_inventory.inventory.id
   name         = "tf_group_web_demo"
-  depends_on = [aap_inventory.inventory]
+  depends_on   = [aap_inventory.inventory]
 }
 
 resource "aap_host" "web_hosts" {
@@ -183,12 +183,12 @@ resource "aap_host" "web_hosts" {
   name         = azurerm_linux_virtual_machine.web_demo[count.index].name
   groups       = [aap_group.inventory_group.id]
   variables = jsonencode({
-    ansible_host       = azurerm_public_ip.web_demo[count.index].ip_address
-    computer_name      = azurerm_linux_virtual_machine.web_demo[count.index].computer_name
-    public_ip_address  = azurerm_public_ip.web_demo[count.index].ip_address
+    ansible_host      = azurerm_public_ip.web_demo[count.index].ip_address
+    computer_name     = azurerm_linux_virtual_machine.web_demo[count.index].computer_name
+    public_ip_address = azurerm_public_ip.web_demo[count.index].ip_address
   })
 
-  depends_on = [aap_inventory.inventory,aap_group.inventory_group]
+  depends_on = [aap_inventory.inventory, aap_group.inventory_group]
 }
 
 # -----------------------------------------------------------------------------
@@ -197,14 +197,14 @@ resource "aap_host" "web_hosts" {
 
 data "aap_job_template" "jt" {
   name              = var.aap_job_template_name
-  organization_name  = var.aap_organization_name
+  organization_name = var.aap_organization_name
 }
 
 # Job runs after Azure VMs and AAP hosts exist. Job template must have
 # "Prompt on launch" for Inventory so this inventory_id is used.
 resource "aap_job" "job" {
-  job_template_id  = data.aap_job_template.jt.id
-  inventory_id = aap_inventory.inventory.id
+  job_template_id = data.aap_job_template.jt.id
+  inventory_id    = aap_inventory.inventory.id
   extra_vars = jsonencode({
     _hosts = aap_group.inventory_group.name
   })

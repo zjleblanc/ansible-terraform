@@ -1,0 +1,53 @@
+---
+description: Tag CHANGELOG entries by demo Terraform workspace directories
+globs: CHANGELOG.md
+alwaysApply: true
+---
+
+# Changelog workspace tags
+
+This repo is a monorepo of demo Terraform workspaces. Each top-level directory
+(e.g. `aws_create_web_demo_hcp`, `azure_create_web_demo_hcp`) is one demo.
+When writing or updating `CHANGELOG.md` (including `/changelog`), tag every
+entry by the workspace(s) the change batch actually touched.
+
+## Required format
+
+Immediately under each `## YYYY-MM-DD — Summary` header:
+
+```markdown
+**Workspaces:** `aws_create_web_demo_hcp`, `repo`
+```
+
+- Backtick-quote each tag; comma-separate multiple tags.
+- Newest entries first; keep `### Added` / `### Changed` / `### Fixed` below the tag line.
+
+## How to choose tags
+
+1. From `git status` / `git diff`, collect top-level path segments of changed files.
+2. If a path is under a demo directory, add that directory name as a tag.
+3. If root or cross-cutting files change (`.pre-commit-config.yaml`, `.tflint.hcl`,
+   `.gitignore`, `.github/`, `CHANGELOG.md`, `.cursor/`), add `repo`.
+4. Do not invent workspace names; use real top-level directory names only.
+5. Format-only sweeps that touch many demos must list every demo directory
+   that was modified (plus `repo` when root tooling changed).
+
+## Examples
+
+```markdown
+## 2026-11-19 — Notify EDA after AWS web demo apply
+
+**Workspaces:** `aws_create_web_demo_hcp`
+
+### Added
+- Post-apply EDA notification via eda-notifier
+```
+
+```markdown
+## 2026-11-19 — Add pre-commit hooks and changelog
+
+**Workspaces:** `repo`, `aws_create_web_demo_hcp`, `azure_create_web_demo`
+
+### Added
+- Root pre-commit config and changelog
+```

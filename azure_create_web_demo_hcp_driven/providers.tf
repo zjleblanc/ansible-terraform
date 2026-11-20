@@ -28,7 +28,7 @@ provider "azurerm" {
 
 # Configure the Red Hat Ansible Automation Platform provider
 provider "aap" {
-  host     = var.aap_host
+  host  = var.aap_host
   token = var.aap_token
 
   insecure_skip_verify = var.aap_insecure_skip_verify

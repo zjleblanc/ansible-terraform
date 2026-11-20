@@ -58,8 +58,8 @@ The **configure_web.yml** path (configure VMs, optional ITSM task or RITM stats)
 
 ### Resources
 
-- Azure networking: resource group, VNet, subnet, NSG (SSH, HTTP, HTTPS), subnet–NSG association  
-- Two **azurerm_linux_virtual_machine** instances with public IPs and NICs  
+- Azure networking: resource group, VNet, subnet, NSG (SSH, HTTP, HTTPS), subnet–NSG association
+- Two **azurerm_linux_virtual_machine** instances with public IPs and NICs
 - **azurerm_ssh_public_key** and per-VM **azurerm_managed_disk** + **azurerm_virtual_machine_data_disk_attachment**
 
 Image SKUs are set in [main.tf](./main.tf) (`source_image_reference`). To explore images:
@@ -92,15 +92,15 @@ Backend and `terraform { cloud { ... } }` organization/workspace are configured 
 
 ### `tfe_run.yml` expectations
 
-- **Environment**: `TF_HOSTNAME` (TFE / Terraform Cloud API host) and `TF_TOKEN` for API calls after the run module completes.  
-- **Workspace**: `tfe_workspace_id` is set in the playbook vars (replace with your workspace ID).  
+- **Environment**: `TF_HOSTNAME` (TFE / Terraform Cloud API host) and `TF_TOKEN` for API calls after the run module completes.
+- **Workspace**: `tfe_workspace_id` is set in the playbook vars (replace with your workspace ID).
 - **Terraform variables on the run**: `aap_workflow_url` and `aap_job_url` are passed into the workspace so they are stored with the run and available as Terraform variables / outputs for auditing.
 
 The playbook reads `values.root_module.resources` from the downloaded state file and sets `tf_state_resources` when including `tf_state_cmdb`.
 
 ### `configure_web.yml` expectations
 
-- Inventory must include the web VMs (this demo assumes a host pattern like **`tag_demo_web`** and facts such as `computer_name`, `public_ip_address`, and image fields used in [ansible/vars/main.yml](./ansible/vars/main.yml) for the template).  
+- Inventory must include the web VMs (this demo assumes a host pattern like **`tag_demo_web`** and facts such as `computer_name`, `public_ip_address`, and image fields used in [ansible/vars/main.yml](./ansible/vars/main.yml) for the template).
 - **`become: true`** on the web hosts for package and service tasks.
 
 ---
@@ -183,12 +183,12 @@ Ansible templates a simple landing page per VM. Example from a prior run:
 
 **Terraform Cloud / Enterprise**
 
-- Workspace runs are triggered from Ansible with **`hashicorp.terraform.run`**; polling and timeouts are set in [ansible/tfe_run.yml](./ansible/tfe_run.yml).  
+- Workspace runs are triggered from Ansible with **`hashicorp.terraform.run`**; polling and timeouts are set in [ansible/tfe_run.yml](./ansible/tfe_run.yml).
 - State is fetched with the **state version** API and the **hosted JSON state download URL** (Bearer token same as `TF_TOKEN`).
 
 **Azure authentication**
 
-- The **azurerm** provider in [providers.tf](./providers.tf) uses **`var.az_*`** credentials. In AAP, **ARM_*** vs **AZURE_*** style credential injectors may differ; map or template variables so Terraform receives the names it expects.  
+- The **azurerm** provider in [providers.tf](./providers.tf) uses **`var.az_*`** credentials. In AAP, **ARM_*** vs **AZURE_*** style credential injectors may differ; map or template variables so Terraform receives the names it expects.
 - Remote state / backend auth (for example storage account key) is separate from provider auth; **`TF_BACKEND_CONFIG_FILE`** or custom credential types are common for backends.
 
 **Inventory**
