@@ -2,6 +2,10 @@
 
 Ansible + Terraform playbooks and demos. Each folder is a self-contained project; open its **README** for variables, prerequisites, and how to run it.
 
+## Docs
+
+Cross-cutting guides (not per-workspace READMEs) live under [docs/](./docs/README.md). Start with [HCP Terraform → EDA Event Stream](./docs/hcp_eda_integration.md) for post-apply EDA notification.
+
 ## Azure — foundation
 
 | Project | Description |

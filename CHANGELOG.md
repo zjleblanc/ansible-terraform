@@ -15,6 +15,16 @@ Format: after the `## YYYY-MM-DD — Summary` header, include a **Workspaces:** 
 backtick-quoted tags, comma-separated. List every demo directory with meaningful edits;
 use `repo` when root files change. Newest entries first.
 
+## 2026-11-20 — Document HCP EDA post-apply integration
+
+**Workspaces:** `repo`, `aws_create_web_demo_hcp`
+
+### Added
+- Top-level `docs/` with TOC and `hcp_eda_integration.md` covering eda-notifier usage, HCP workload-identity token injection, EDA JWKS / audience validation, and example token claims and event payloads
+
+### Changed
+- Link root README and AWS HCP web demo README to the new HCP → EDA guide
+
 ## 2026-11-19 — Add pre-commit hooks and changelog
 
 **Workspaces:** `repo`, `aws_create_web_demo_hcp`, `azure_create_remote_storage`, `azure_create_resource_group`, `azure_create_resource_group_backend`, `azure_create_web_demo`, `azure_create_web_demo_hcp`, `azure_create_web_demo_hcp_driven`, `azure_create_web_demo_tfe_aap`

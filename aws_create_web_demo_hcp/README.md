@@ -70,6 +70,8 @@ HCP Terraform injects the following when they are declared (do **not** also set 
 
 After a successful apply, [eda.tf](./eda.tf) calls the private-registry module [`app.terraform.io/zleblanc/eda-notifier/zjleblanc`](https://github.com/zjleblanc/terraform-zjleblanc-eda-notifier) (`1.0.0`). The module POSTs to the AAP Event Stream when the `outputs` map **changes** (`trigger_on_every_apply = false`). Unchanged instance/network results do not notify again.
 
+For the full HCP token injection, JWKS / audience validation flow, and example claims, see [HCP Terraform → EDA Event Stream](../docs/hcp_eda_integration.md).
+
 ### HCP Variable Set (organization)
 
 | Category | Key | Purpose |
