@@ -7,8 +7,9 @@ This project is the **AWS counterpart** to `azure_create_web_demo_hcp`. It provi
 | Path | Purpose |
 |------|---------|
 | [main.tf](./main.tf) | VPC, subnet, security group, key pair, 2× EC2 instances (RHEL) |
-| [providers.tf](./providers.tf) | Terraform Cloud block + AWS provider (credentials from variables) |
-| [variables.tf](./variables.tf) | AWS auth (access key/secret) and web demo variables |
+| [eda.tf](./eda.tf) | Post-apply EDA notification via `eda-notifier` (fires when outputs change) |
+| [providers.tf](./providers.tf) | Terraform Cloud block + AWS provider (credentials from variables); Terraform `>= 1.14.0` |
+| [variables.tf](./variables.tf) | AWS auth, web demo, EDA, and HCP run-identity variables |
 | [ansible/tf_ops.yml](./ansible/tf_ops.yml) | Run Terraform apply/destroy from Ansible (cloud.terraform.terraform); set `TF_WORKSPACE=aws-web-demo-dev` and AWS/SSH vars |
 | [ansible/configure_web.yml](./ansible/configure_web.yml) | Playbook: configure web servers (httpd, firewalld, index page) |
 | [ansible/vars/main.yml](./ansible/vars/main.yml) | Playbook vars |
@@ -37,6 +38,17 @@ Optional: use a **TFE credential type** that maps to AWS (e.g. env vars `AWS_ACC
 | `aws_access_key_id` | AWS access key ID for API authentication |
 | `aws_secret_access_key` | AWS secret access key (set as **sensitive** in TFE) |
 | `web_demo_ssh_pubkey` | Contents of the SSH **public** key used to log in to EC2 (e.g. `~/.ssh/id_rsa.pub`) |
+| `eda_event_stream_url` | AAP Event Stream POST URL (typically via org Variable Set env `TF_VAR_eda_event_stream_url`) |
+
+HCP Terraform injects the following when they are declared (do **not** also set them in the workspace):
+
+| Variable | Description |
+|----------|-------------|
+| `TFC_WORKSPACE_NAME` | Workspace name |
+| `TFC_WORKSPACE_ID` | Workspace ID |
+| `TFC_WORKSPACE_SLUG` | `organization/workspace` slug |
+| `TFC_PROJECT_NAME` | Project name |
+| `TFC_PROJECT_ID` | Project ID |
 
 ## Optional variables (defaults)
 
@@ -50,6 +62,63 @@ Optional: use a **TFE credential type** that maps to AWS (e.g. env vars `AWS_ACC
 | `web_demo_admin_username` | `ec2-user` | SSH user (RHEL on AWS uses `ec2-user`) |
 | `web_demo_key_name` | `web-demo-key` | Name for the SSH key pair in AWS |
 | `web_tags_base` | `{ owner, demo, deployment, config }` | Common resource tags |
+| `eda_event_type` | `aws.web_demo.apply.completed` | EDA routing key for a successful apply |
+| `eda_skip_tls_verify` | `true` | Skip TLS verify for the Event Stream POST (private AAP) |
+| `hcp_hostname` | `app.terraform.io` | Hostname used to build run lookup URL prefixes |
+
+## EDA notification (post-apply)
+
+After a successful apply, [eda.tf](./eda.tf) calls the private-registry module [`app.terraform.io/zleblanc/eda-notifier/zjleblanc`](https://github.com/zjleblanc/terraform-zjleblanc-eda-notifier) (`1.0.0`). The module POSTs to the AAP Event Stream when the `outputs` map **changes** (`trigger_on_every_apply = false`). Unchanged instance/network results do not notify again.
+
+### HCP Variable Set (organization)
+
+| Category | Key | Purpose |
+|----------|-----|---------|
+| env | `TFC_WORKLOAD_IDENTITY_AUDIENCE` | Audience claimed by the OIDC token (must match the EDA JWT credential) |
+| env | `TF_VAR_eda_event_stream_url` | Supplies `eda_event_stream_url` to every workspace |
+
+The workspace Terraform version must be **>= 1.14.0**. Ansible [tf_ops.yml](./ansible/tf_ops.yml) does not need the Event Stream URL when it is set on the workspace or Variable Set.
+
+### Event payload
+
+```json
+{
+  "event_type": "aws.web_demo.apply.completed",
+  "workspace": "<TFC_WORKSPACE_NAME>",
+  "run_id": "<TFC_RUN_ID>",
+  "outputs": {
+    "region": "us-east-1",
+    "admin_username": "ec2-user",
+    "vpc_id": "vpc-...",
+    "subnet_id": "subnet-...",
+    "security_group_id": "sg-...",
+    "hosts": [
+      {
+        "instance_id": "i-...",
+        "instance_name": "web-demo-vm0",
+        "ansible_host": "x.x.x.x",
+        "ansible_user": "ec2-user",
+        "computer_name": "web-demo-vm0",
+        "public_ip_address": "x.x.x.x",
+        "private_ip": "10.0.2.x"
+      }
+    ],
+    "run": {
+      "hostname": "app.terraform.io",
+      "organization": "zleblanc",
+      "workspace_name": "aws-web-demo-dev",
+      "workspace_id": "ws-...",
+      "workspace_slug": "zleblanc/aws-web-demo-dev",
+      "project_name": "...",
+      "project_id": "prj-...",
+      "run_app_url_prefix": "https://app.terraform.io/app/zleblanc/workspaces/aws-web-demo-dev/runs/",
+      "run_api_url_prefix": "https://app.terraform.io/api/v2/runs/"
+    }
+  }
+}
+```
+
+`run_id` is **not** inside `outputs` (it changes every run and would defeat the diff trigger). A job template looks up the HCP run by appending the event's `run_id` to `outputs.run.run_api_url_prefix` or `outputs.run.run_app_url_prefix`.
 
 ## What gets created
 
@@ -57,6 +126,7 @@ Optional: use a **TFE credential type** that maps to AWS (e.g. env vars `AWS_ACC
 2. **Security group:** Inbound SSH (22), HTTP (80), HTTPS (443); outbound all.
 3. **SSH key pair:** Created from `web_demo_ssh_pubkey`.
 4. **Two EC2 instances:** Latest RHEL 8 AMI (x86_64), `t3.small` by default, in the public subnet with public IPs.
+5. **EDA notify (on output change):** POST to the AAP Event Stream with hosts and HCP run lookup prefixes.
 
 ## Outputs
 

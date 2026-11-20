@@ -1,7 +1,12 @@
 # AWS + Terraform Cloud (HCP)
 terraform {
+  required_version = ">= 1.14.0"
+
   cloud {
-    # Workspace: aws-web-demo-dev (create in TFE and set variables there)
+    organization = "zleblanc"
+    workspaces {
+      name = "aws-web-demo-dev"
+    }
   }
 
   required_providers {
