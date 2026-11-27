@@ -70,23 +70,42 @@ Worked example in this repo: [`aws_create_web_demo_hcp/eda.tf`](../aws_create_we
 ## End-to-end flow
 
 ```mermaid
+---
+config:
+  themeVariables:
+    actorLineColor: "#f1e5ff"
+    signalColor: "#fe616e"
+    signalTextColor: "#e0f0ff"
+    noteBkgColor: "#fef3c7"
+    noteBorderColor: "#f59e0b"
+    noteTextColor: "#92400e"
+  themeCSS: |
+    rect.actor-top,
+    rect.actor-bottom {
+      fill: #1E1E1E !important;
+      stroke: #5e40be !important;
+      stroke-width: 2px !important;
+    }
+    text.actor tspan {
+      fill: #e5d0ff !important;
+    }
+---
 sequenceDiagram
-  participant HCP as HCP_Terraform
-  participant Mod as eda_notifier_module
-  participant EDA as AAP_Event_Stream
-  participant JWKS as HCP_JWKS
-  participant RB as EDA_Rulebook
+  participant HCP as Terraform
+  participant Mod as Custom<br>Module
+  participant EDA as Event<br>Stream
+  participant RB as Rulebook<br>Activation
 
-  HCP->>HCP: Mint OIDC JWT when TFC_WORKLOAD_IDENTITY_AUDIENCE is set
-  HCP->>Mod: Inject TFC_WORKLOAD_IDENTITY_TOKEN, TFC_WORKSPACE_NAME, TFC_RUN_ID
-  Mod->>Mod: Ephemeral local_command reads token and run metadata
-  Mod->>Mod: terraform_data trigger changes when outputs or event_type change
-  Mod->>EDA: POST Authorization Bearer token plus JSON body
-  EDA->>JWKS: Fetch public keys from /.well-known/jwks
-  JWKS-->>EDA: JWKS
-  EDA->>EDA: Verify signature, iss, and aud claim
-  EDA->>RB: Forward authenticated event
-  RB->>RB: Match event_type and launch job template
+  HCP->>HCP: Mint OIDC JWT<br> (TFC_WORKLOAD_IDENTITY_AUDIENCE must be set)
+  HCP->>Mod: Inject TFC_WORKLOAD_IDENTITY_TOKEN<br>and run metadata
+  Mod->>Mod: local_command extracts token<br>and run metadata
+  Mod->>Mod: terraform_data trigger changes<br>when outputs or event_type change
+  Mod->>EDA: POST event with JWT
+  EDA->>HCP: Fetch JWKS URL
+  HCP-->>EDA: JWKS
+  EDA->>EDA: Verify signature and aud claim
+  EDA->>RB: Forward event event
+  RB->>RB: Match rule condition<br>and trigger action
 ```
 
 ### What the module does

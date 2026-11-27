@@ -39,8 +39,8 @@ locals {
 }
 
 module "eda-notifier" {
-  source  = "app.terraform.io/zleblanc/eda-notifier/zjleblanc"
-  version = "1.0.0"
+  source  = "zjleblanc/eda-notifier/null"
+  version = "1.0.1"
 
   eda_event_stream_url   = var.eda_event_stream_url
   event_type             = var.eda_event_type

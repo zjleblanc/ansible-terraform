@@ -15,6 +15,17 @@ Format: after the `## YYYY-MM-DD — Summary` header, include a **Workspaces:** 
 backtick-quoted tags, comma-separated. List every demo directory with meaningful edits;
 use `repo` when root files change. Newest entries first.
 
+## 2026-11-26 — Switch eda-notifier to public registry
+
+**Workspaces:** `repo`, `aws_create_web_demo_hcp`
+
+### Changed
+- Point AWS HCP web demo at public-registry module `zjleblanc/eda-notifier/null` (`1.0.1`) instead of the private HCP registry source
+- Restyle the HCP → EDA sequence diagram in `docs/hcp_eda_integration.md` (participant labels and theme)
+
+### Added
+- Ignore `**/*.draft.md` so local draft notes stay out of git
+
 ## 2026-11-20 — Document HCP EDA post-apply integration
 
 **Workspaces:** `repo`, `aws_create_web_demo_hcp`
