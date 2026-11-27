@@ -15,6 +15,14 @@ Format: after the `## YYYY-MM-DD — Summary` header, include a **Workspaces:** 
 backtick-quoted tags, comma-separated. List every demo directory with meaningful edits;
 use `repo` when root files change. Newest entries first.
 
+## 2026-11-26 — Add aap_eda_test bearer action workspace
+
+**Workspaces:** `aap_eda_test`, `repo`
+
+### Added
+- Minimal `aap_eda_test` workspace: HCP `cloud` block (`zleblanc` / `aap_eda_test`), `aap_eda_eventstream_post` with bearer auth via `TFC_WORKLOAD_IDENTITY_TOKEN`, and `terraform_data` trigger that uses `timestamp()` so every apply re-fires
+- Root README section for AAP actions demos
+
 ## 2026-11-26 — Switch eda-notifier to public registry
 
 **Workspaces:** `repo`, `aws_create_web_demo_hcp`

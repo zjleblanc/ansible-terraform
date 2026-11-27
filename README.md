@@ -30,3 +30,9 @@ These stacks provision small VM-based web footprints on Azure. They differ mainl
 | Project | Description |
 | --- | --- |
 | [aws_create_web_demo_hcp](./aws_create_web_demo_hcp/README.md) | **AWS** counterpart to the Azure HCP web demo: VPC, RHEL EC2 instances, and Ansible playbooks for apply/destroy and web configuration via a **Terraform Cloud / HCP** workspace (`aws-web-demo-dev`). |
+
+## AAP — actions
+
+| Project | Description |
+| --- | --- |
+| [aap_eda_test](./aap_eda_test/README.md) | No-infra HCP workspace that fires `aap_eda_eventstream_post` with **bearer** auth (workload-identity JWT). Use **CLI-driven + Local** execution to test a provider fork via `dev_overrides`. |
